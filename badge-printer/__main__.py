@@ -109,7 +109,7 @@ class BadgePrinterApp(QtWidgets.QApplication):
 			'MakeICT Badge Printer',
 			'<p>This app was made with &hearts; by <a href="http://greenlightgo.org">Dominic Canare</a> for MakeICT.</p>' + 
 			'<p>Use, modification, and redistribution of this application is allowed under the terms of the <a href="https://www.gnu.org/licenses/gpl-3.0.en.html">GNU General Public License</a>.</p>' +
-			'<p>For more information, visit <a href="http://github.com/makeict/badge-printer">this project\'s GitHub page</a>.</p>' +
+			'<p>For more information, visit <a href="https://github.com/makeict/badge-printer">this project\'s GitHub page</a>.</p>' +
 			'<p>For more immediate help, send an email to <a href="it@makeict.org">it@makeict.org</a>.</p>'
 		)
 	def showQuickPrintHelp(self):
@@ -448,9 +448,9 @@ class BadgePrinterApp(QtWidgets.QApplication):
 		if updateQRInput != False:
 			name = QtCore.QUrl.toPercentEncoding(self.makeFileFriendlyName(False)).data().decode('utf-8')
 			if name == '':
-				self.mainWindow.qrInput.setText('http://makeict.org/')
+				self.mainWindow.qrInput.setText('https://makeict.org/')
 			else:
-				self.mainWindow.qrInput.setText('http://makeict.org/wiki/User:%s' % name)
+				self.mainWindow.qrInput.setText('https://makeict.org/wiki/User:%s' % name)
 
 		self.qrTimer.start()
 
@@ -563,7 +563,7 @@ def handle_exception(parentWindow, excType, exc, tb):
 		QtWidgets.QMessageBox.warning(
 			parentWindow,
 			'Feature not ready',
-			name + ' isn\'t ready yet.\n\nWanna help? Visit http://github.com/makeict/badge-printer' 
+			name + ' isn\'t ready yet.\n\nWanna help? Visit https://github.com/makeict/badge-printer' 
 		)
 	else:		
 		dialog = QtWidgets.QMessageBox(parentWindow)
@@ -571,7 +571,7 @@ def handle_exception(parentWindow, excType, exc, tb):
 		dialog.setText('Well this is embarrasing... Something went wrong and I didn\'t know how to handle it.\n\nPlease help us fix this bug!')
 		dialog.setDetailedText(
 			'The details below can help troubleshoot the issue. Please copy-and-paste this in any report.\n\n' +
-			'Developer info at http://github.com/makeict/badge-printer\n\n' + 
+			'Developer info at https://github.com/makeict/badge-printer\n\n' + 
 			'Exception: ' + str(exc) + '\n'
 			'%s' % ''.join(stack)
 		)

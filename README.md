@@ -1,6 +1,6 @@
 # MakeICT Badge Printer
 
-This program streamlines part of the onboarding process at [MakeICT](http://makeict.org) - a nonprofit, volunteer-ran, community makerspace.
+This program streamlines part of the onboarding process at [MakeICT](https://makeict.org) - a nonprofit, volunteer-ran, community makerspace.
 
 The program captures images from a webcam and personal information for use with a template to print out.
 
