@@ -1,0 +1,6 @@
+# Test dependencies. The app also needs PyQtWebEngine; the tests replace QtWebEngine.
+pyqt5
+segno
+urllib3
+pytest
+pytest-cov
