@@ -243,17 +243,13 @@ def test_quick_print_renders_with_inkscape_and_sends_to_lpr(loaded, workdir, pop
     assert loaded.mainWindow.statusBar().currentMessage() == "Images saved!"
 
 
-def test_print_moves_the_captured_photo_into_the_archive(loaded, workdir, popen):
+def test_print_moves_the_captured_photo_into_the_archive(loaded, workdir, popen, monkeypatch):
     (workdir / CAPTURE).write_bytes(JPEG)
     name_badge(loaded)
     loaded.mainWindow.actionUseInkscape.setChecked(True)
     monkey_wmctrl = []
-    original = badge_printer.subprocess.getoutput
-    badge_printer.subprocess.getoutput = lambda cmd: monkey_wmctrl.append(cmd) or "0x01"
-    try:
-        loaded.attemptPrint()
-    finally:
-        badge_printer.subprocess.getoutput = original
+    monkeypatch.setattr(badge_printer.subprocess, "getoutput", lambda cmd: monkey_wmctrl.append(cmd) or "0x01")
+    loaded.attemptPrint()
     assert (workdir / "archive" / "captures" / "Ada_Lovelace.jpg").read_bytes() == JPEG
     assert not (workdir / CAPTURE).exists()
     assert popen[0][:4] == ["inkscape", "--verb", "FilePrint", "--verb"]
@@ -280,7 +276,7 @@ def test_system_print_dialog_when_inkscape_is_missing(loaded, monkeypatch, ok):
     monkeypatch.setattr(badge_printer.QtPrintSupport, "QPrintDialog", PrintDialog)
     loaded.mainWindow.actionUseInkscape.setChecked(True)
     loaded.mainWindow.preview.page().print_ok = ok
-    PrintDialog.result = QtWidgets.QDialog.Accepted
+    monkeypatch.setattr(PrintDialog, "result", QtWidgets.QDialog.Accepted)
     shown = []
     loaded.mainWindow.statusBar().messageChanged.connect(shown.append)
     loaded.attemptPrint()
@@ -296,10 +292,9 @@ def test_system_print_dialog_when_inkscape_is_missing(loaded, monkeypatch, ok):
 
 def test_cancelling_the_print_dialog_prints_nothing(loaded, monkeypatch):
     monkeypatch.setattr(badge_printer.QtPrintSupport, "QPrintDialog", PrintDialog)
-    PrintDialog.result = QtWidgets.QDialog.Rejected
+    monkeypatch.setattr(PrintDialog, "result", QtWidgets.QDialog.Rejected)
     loaded.attemptPrint()
     assert loaded.mainWindow.preview.page().printed == []
-    PrintDialog.result = QtWidgets.QDialog.Accepted
 
 
 def test_inkscape_window_lookup_failure_is_ignored(loaded, popen, monkeypatch):
@@ -543,8 +538,10 @@ def test_log_results_show_in_the_status_bar(loaded):
 
 
 def test_fallback_log_errors_are_raised(loaded):
-    with pytest.raises(OSError):
-        loaded._entryLogFallbackError(OSError("disk full"))
+    error = OSError("disk full")
+    with pytest.raises(OSError) as raised:
+        loaded._entryLogFallbackError(error)
+    assert raised.value is error
 
 
 def test_logging_disabled(application, workdir, messages, capsys):
