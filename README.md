@@ -19,8 +19,8 @@ Install the following dependencies:
 * `pyqt5`, including:
 	* `QtWebEngine`
 	* `QtMultimedia`
-* `pyqrcode`
-* `pypng`
+* `segno`
+* `urllib3`
 
 `pip` is recommended for all Python dependencies.
 

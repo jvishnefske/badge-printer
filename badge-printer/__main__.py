@@ -10,7 +10,7 @@ from PyQt5 import QtCore, QtGui, QtWidgets, uic
 from PyQt5 import QtWebEngineWidgets, QtPrintSupport
 from PyQt5 import QtMultimedia
 
-import pyqrcode
+import segno
 import webbrowser
 
 from log import WebFormLogger
@@ -22,7 +22,10 @@ RELOAD = object()
 class BadgePrinterApp(QtWidgets.QApplication):
 	def __init__(self, args):
 		super().__init__(args)
+		self.setUpMainWindow(args)
 
+	def setUpMainWindow(self, args):
+		"""Build the main window and its state for the command-line ``args``."""
 		self.basePath = os.path.dirname(os.path.realpath(__file__))
 		self.templateFilename = None
 		self.cameraInfo = None
@@ -457,8 +460,9 @@ class BadgePrinterApp(QtWidgets.QApplication):
 	def updateQRDisplay(self):
 		self.qrTimer.stop()
 		buffer = io.BytesIO()
-		qr = pyqrcode.create(self.mainWindow.qrInput.text())
-		qr.png(buffer, scale=10, quiet_zone=0)
+		# Regular QR (never Micro QR) at level H, as pyqrcode made it before.
+		qr = segno.make_qr(self.mainWindow.qrInput.text(), error='h')
+		qr.save(buffer, kind='png', scale=10, border=0)
 		self.mainWindow.preview.setImage('qr', buffer.getvalue(), 'png')
 	
 	def refreshCameras(self):
