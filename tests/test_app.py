@@ -1,6 +1,5 @@
 """The badge printer's main window: templates, form, preview, capture, print, log."""
 import os
-import subprocess
 import sys
 import types
 from pathlib import Path
@@ -608,3 +607,24 @@ def test_other_errors_show_the_details(monkeypatch, capsys):
     assert shown[0]["modal"] is True
     assert "Exception: boom" in shown[0]["details"]
     assert "Exception: boom" in capsys.readouterr().out
+
+
+# --- clean-up on exit -------------------------------------------------------------------
+
+
+def test_exit_removes_the_last_capture(workdir):
+    (workdir / CAPTURE).write_bytes(JPEG)
+    badge_printer.remove_capture()
+    assert not (workdir / CAPTURE).exists()
+    badge_printer.remove_capture()  # nothing captured: nothing to do
+
+
+def test_a_capture_that_cannot_be_removed_is_left_alone(workdir, monkeypatch):
+    (workdir / CAPTURE).write_bytes(JPEG)
+
+    def refused(path):
+        raise PermissionError(path)
+
+    monkeypatch.setattr(badge_printer.os, "remove", refused)
+    badge_printer.remove_capture()
+    assert (workdir / CAPTURE).read_bytes() == JPEG

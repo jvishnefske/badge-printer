@@ -6,8 +6,8 @@ import shutil, tempfile
 from functools import partial
 import subprocess, time
 
-from PyQt5 import QtCore, QtGui, QtWidgets, uic
-from PyQt5 import QtWebEngineWidgets, QtPrintSupport
+from PyQt5 import QtCore, QtWidgets, uic
+from PyQt5 import QtPrintSupport
 from PyQt5 import QtMultimedia
 
 import segno
@@ -245,8 +245,8 @@ class BadgePrinterApp(QtWidgets.QApplication):
 			windowID = subprocess.getoutput("wmctrl -pl | grep \"%s.*Inkscape\" | sort | cut -d \" \" -f 1" % printProcess.pid)
 			# hide the window
 			subprocess.Popen(['xdotool','windowunmap',windowID])
-		except:
-			pass # no big deal.
+		except Exception:
+			pass # no big deal: the print dialog just stays visible.
 
 		return True
 		
@@ -363,7 +363,7 @@ class BadgePrinterApp(QtWidgets.QApplication):
 					combobox.setCurrentIndex(index)
 					
 			self.loadTemplate(combobox.currentText())
-		except:
+		except Exception:
 			self._showError('Failed to load templates from %s' % os.path.abspath('templates'))
 
 		combobox.insertSeparator(len(templates))
@@ -582,6 +582,15 @@ def handle_exception(parentWindow, excType, exc, tb):
 		dialog.setModal(True)
 		dialog.exec_()
 
+def remove_capture():
+	"""Delete the last camera capture, if there is one (clean-up on exit)."""
+	capture = os.path.join('archive', '_capture.jpg')
+	try:
+		if os.path.isfile(capture):
+			os.remove(capture)
+	except OSError:
+		pass # not ours to delete: the next capture overwrites it anyway.
+
 if __name__ == '__main__':
 	os.makedirs(os.path.join('archive', 'captures'), exist_ok=True)
 	os.makedirs(os.path.join('archive', 'badges'), exist_ok=True)
@@ -590,9 +599,4 @@ if __name__ == '__main__':
 	sys.excepthook = partial(handle_exception, app.mainWindow)
 	app.doItNowDoItGood()
 
-	try:
-		# clean up
-		if os.path.isfile(os.path.join('archive', '_capture.jpg')):
-			os.remove(os.path.join('archive', '_capture.jpg'))
-	except:
-		pass
+	remove_capture()
